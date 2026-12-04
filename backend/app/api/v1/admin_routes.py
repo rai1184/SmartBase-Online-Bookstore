@@ -119,7 +119,7 @@ def admin_delete_book(isbn):
         current_app.logger.exception("Failed to delete book")
         return jsonify({"error": str(e)}), 500
 
-# If image is allowed to be uploaded
+# If image is allowed to be uploaded, i.e, correct file type
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
@@ -131,9 +131,11 @@ def admin_upload_image():
     if not user_id or not is_admin_user(user_id):
         return jsonify({"error": "Unauthorized: Admin privileges required."}), 403
 
+    # If form field called "image" does not exist
     if "image" not in request.files:
         return jsonify({"error": "No image file provided."}), 400
 
+    # If no image was provided
     file = request.files["image"]
     if file.filename == "":
         return jsonify({"error": "No selected file."}), 400
@@ -142,7 +144,7 @@ def admin_upload_image():
         filename = secure_filename(file.filename)
         
         # Save directly into static_folder/books/
-        upload_folder = os.path.join(current_app.static_folder, "books")
+        upload_folder = os.path.join(cbackendurrent_app.static_folder, "books")
         os.makedirs(upload_folder, exist_ok=True)
         
         file_path = os.path.join(upload_folder, filename)

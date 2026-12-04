@@ -53,6 +53,7 @@ def _google_certificate_request(
 
 
 def _create_auth_session(connection, user_id):
+    # Generate and hash session token
     session_token = secrets.token_urlsafe(32)
     session_token_hash = hashlib.sha256(
         session_token.encode("utf-8")
@@ -70,7 +71,7 @@ def _create_auth_session(connection, user_id):
     connection.commit()
     return session_token
 
-
+# Send user info and secure session cookie to front end
 def _session_response(user, session_token):
     # user tuple expected: (user_id, username, ..., is_admin)
     # user[0] = user_id, user[1] = username, user[last] = is_admin
@@ -99,12 +100,14 @@ def _session_response(user, session_token):
 
 @auth_v1.post("/auth/login")
 def login():
+    # Incoming log in information
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify(
             {"message": "Username or email and password are required"}
         ), 400
 
+    # Perform validation
     username = payload.get("username")
     password = payload.get("password")
     if (
@@ -118,6 +121,7 @@ def login():
         ), 400
 
     try:
+        # Find user in db
         with closing(get_db_connection()) as connection:
             with closing(connection.cursor()) as cursor:
                 cursor.execute(
@@ -134,7 +138,7 @@ def login():
                 return jsonify(
                     {"message": "Invalid username/email or password"}
                 ), 401
-
+            # Give them a session token
             session_token = _create_auth_session(connection, user[0])
     except (mysql.connector.Error, RuntimeError, ValueError):
         current_app.logger.exception("Username/password login failed")
