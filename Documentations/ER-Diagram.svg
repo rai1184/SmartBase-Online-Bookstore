@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="820" viewBox="0 0 1280 820" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1060" viewBox="0 0 1480 1060" role="img" aria-labelledby="title description">
   <title id="title">SmartBase Online Bookstore ER Diagram</title>
-  <desc id="description">Entity relationship diagram showing books, genres, users, reviews, and favorites with their database keys and relationships.</desc>
+  <desc id="description">Entity relationship diagram showing the Genres, Books, User, Reviews, Favorites, and AuthSessions tables, their fields, keys, and relationships.</desc>
   <defs>
     <style>
       .bg { fill: #f8fafc; }
@@ -14,106 +14,124 @@
       .line { fill: none; stroke: #475569; stroke-width: 2.2; }
       .review-line { stroke: #0f766e; }
       .favorite-line { stroke: #b45309; }
-      .genre-line { stroke: #475569; }
+      .session-line { stroke: #7c3aed; }
       .card { fill: #0f172a; font: 700 14px Arial, sans-serif; }
       .rel { fill: #334155; font: 14px Arial, sans-serif; }
       .legend { fill: #475569; font: 13px Arial, sans-serif; }
     </style>
-    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-      <path d="M0,0 L8,4 L0,8 Z" fill="#475569"/>
-    </marker>
   </defs>
 
-  <rect class="bg" width="1280" height="820"/>
+  <rect class="bg" width="1480" height="1060"/>
   <text class="title" x="48" y="52">SmartBase Online Bookstore</text>
   <text class="subtitle" x="48" y="79">Entity-relationship diagram · current database schema</text>
 
-  <g aria-label="Genres entity">
-    <rect class="entity" x="65" y="205" width="275" height="190"/>
-    <path class="entity-head" d="M77 205 H328 Q340 205 340 217 V249 H65 V217 Q65 205 77 205 Z"/>
-    <text class="entity-name" x="88" y="234">Genres</text>
-    <text class="key" x="86" y="279">PK</text><text class="field" x="127" y="279">genre_id</text>
-    <text class="field" x="127" y="310">genre_name</text>
-    <text class="key" x="86" y="341">FK</text><text class="field" x="127" y="341">genre_parent_id · nullable</text>
-    <text class="legend" x="86" y="372">Self-reference: parent genre</text>
+  <path class="line" d="M95 190 V145 H320 V190"/>
+  <path class="line" d="M375 290 H480"/>
+  <path class="line review-line" d="M840 265 H1060"/>
+  <path class="line review-line" d="M445 630 H455 V110 H1450 V270 H1420"/>
+  <path class="line favorite-line" d="M760 520 V700"/>
+  <path class="line favorite-line" d="M445 810 H650"/>
+  <path class="line session-line" d="M445 900 V940 H1020 V780 H1060"/>
+
+  <g aria-label="Genres table">
+    <rect class="entity" x="55" y="190" width="320" height="200"/>
+    <path class="entity-head" d="M67 190 H363 Q375 190 375 202 V234 H55 V202 Q55 190 67 190 Z"/>
+    <text class="entity-name" x="78" y="219">Genres</text>
+    <text class="key" x="76" y="264">PK</text><text class="field" x="117" y="264">genre_id</text>
+    <text class="field" x="117" y="295">genre_name</text>
+    <text class="key" x="76" y="326">FK</text><text class="field" x="117" y="326">genre_parent_id · nullable</text>
+    <text class="legend" x="76" y="363">Self-reference: parent genre</text>
   </g>
 
-  <g aria-label="Books entity">
-    <rect class="entity" x="480" y="135" width="330" height="300"/>
-    <path class="entity-head" d="M492 135 H798 Q810 135 810 147 V179 H480 V147 Q480 135 492 135 Z"/>
-    <text class="entity-name" x="503" y="164">Books</text>
-    <text class="key" x="501" y="209">PK</text><text class="field" x="542" y="209">isbn</text>
-    <text class="field" x="542" y="240">title</text>
-    <text class="field" x="542" y="271">author</text>
-    <text class="field" x="542" y="302">about</text>
-    <text class="field" x="542" y="333">msrp</text>
-    <text class="field" x="542" y="364">publication_date</text>
-    <text class="key" x="501" y="395">FK</text><text class="field" x="542" y="395">genre_id · nullable</text>
+  <g aria-label="Books table">
+    <rect class="entity" x="480" y="140" width="360" height="380"/>
+    <path class="entity-head" d="M492 140 H828 Q840 140 840 152 V184 H480 V152 Q480 140 492 140 Z"/>
+    <text class="entity-name" x="503" y="169">Books</text>
+    <text class="key" x="501" y="214">PK</text><text class="field" x="542" y="214">isbn</text>
+    <text class="field" x="542" y="245">title</text>
+    <text class="field" x="542" y="276">author</text>
+    <text class="field" x="542" y="307">about</text>
+    <text class="field" x="542" y="338">msrp</text>
+    <text class="field" x="542" y="369">publication_date</text>
+    <text class="key" x="501" y="400">FK</text><text class="field" x="542" y="400">genre_id · nullable</text>
+    <text class="field" x="542" y="431">cover_image · nullable</text>
+    <text class="field" x="542" y="462">in_stock</text>
+    <text class="field" x="542" y="493">page_count</text>
   </g>
 
-  <g aria-label="User entity">
-    <rect class="entity" x="65" y="535" width="340" height="235"/>
-    <path class="entity-head" d="M77 535 H393 Q405 535 405 547 V579 H65 V547 Q65 535 77 535 Z"/>
-    <text class="entity-name" x="88" y="564">User</text>
-    <text class="key" x="86" y="609">PK</text><text class="field" x="127" y="609">user_id</text>
-    <text class="field" x="127" y="640">username</text>
-    <text class="field" x="127" y="671">user_email</text>
-    <text class="field" x="127" y="702">password_hash</text>
-    <text class="field" x="127" y="733">google_sub · display_name · created_at</text>
+  <g aria-label="User table">
+    <rect class="entity" x="55" y="590" width="390" height="330"/>
+    <path class="entity-head" d="M67 590 H433 Q445 590 445 602 V634 H55 V602 Q55 590 67 590 Z"/>
+    <text class="entity-name" x="78" y="619">User</text>
+    <text class="key" x="76" y="665">PK</text><text class="field" x="117" y="665">user_id</text>
+    <text class="field" x="117" y="696">username · unique</text>
+    <text class="field" x="117" y="727">user_email · unique</text>
+    <text class="field" x="117" y="758">password_hash</text>
+    <text class="field" x="117" y="789">google_sub · nullable, unique</text>
+    <text class="field" x="117" y="820">display_name</text>
+    <text class="field" x="117" y="851">created_at</text>
+    <text class="field" x="117" y="882">is_admin</text>
   </g>
 
-  <g aria-label="Reviews entity">
-    <rect class="entity" x="900" y="135" width="315" height="235"/>
-    <path class="entity-head" d="M912 135 H1203 Q1215 135 1215 147 V179 H900 V147 Q900 135 912 135 Z"/>
-    <text class="entity-name" x="923" y="164">Reviews</text>
-    <text class="key" x="921" y="209">PK</text><text class="field" x="962" y="209">review_id</text>
-    <text class="key" x="921" y="240">FK</text><text class="field" x="962" y="240">isbn</text>
-    <text class="key" x="921" y="271">FK</text><text class="field" x="962" y="271">user_id</text>
-    <text class="field" x="962" y="302">review_score · 1–5</text>
-    <text class="field" x="962" y="333">review_text</text>
+  <g aria-label="Reviews table">
+    <rect class="entity" x="1060" y="145" width="360" height="250"/>
+    <path class="entity-head" d="M1072 145 H1408 Q1420 145 1420 157 V189 H1060 V157 Q1060 145 1072 145 Z"/>
+    <text class="entity-name" x="1083" y="174">Reviews</text>
+    <text class="key" x="1081" y="219">PK</text><text class="field" x="1122" y="219">review_id</text>
+    <text class="key" x="1081" y="250">FK</text><text class="field" x="1122" y="250">isbn</text>
+    <text class="key" x="1081" y="281">FK</text><text class="field" x="1122" y="281">user_id</text>
+    <text class="field" x="1122" y="312">review_score · 1–5</text>
+    <text class="field" x="1122" y="343">review_text</text>
+    <text class="legend" x="1081" y="374">Unique per user and book</text>
   </g>
 
-  <g aria-label="Favorites entity">
-    <rect class="entity" x="900" y="515" width="315" height="190"/>
-    <path class="entity-head" d="M912 515 H1203 Q1215 515 1215 527 V559 H900 V527 Q900 515 912 515 Z"/>
-    <text class="entity-name" x="923" y="544">Favorites</text>
-    <text class="key" x="921" y="591">PK, FK</text><text class="field" x="986" y="591">user_id</text>
-    <text class="key" x="921" y="622">PK, FK</text><text class="field" x="986" y="622">isbn</text>
-    <text class="field" x="986" y="653">created_at</text>
-    <text class="legend" x="921" y="682">(user_id, isbn) is the composite PK</text>
+  <g aria-label="Favorites table">
+    <rect class="entity" x="650" y="700" width="350" height="215"/>
+    <path class="entity-head" d="M662 700 H988 Q1000 700 1000 712 V744 H650 V712 Q650 700 662 700 Z"/>
+    <text class="entity-name" x="673" y="729">Favorites</text>
+    <text class="key" x="671" y="774">PK, FK</text><text class="field" x="736" y="774">user_id</text>
+    <text class="key" x="671" y="805">PK, FK</text><text class="field" x="736" y="805">isbn</text>
+    <text class="field" x="736" y="836">created_at</text>
+    <text class="legend" x="671" y="878">(user_id, isbn) is the composite PK</text>
   </g>
 
-  <path class="line genre-line" d="M340 291 H480"/>
-  <text class="card" x="352" y="279">0..*</text>
-  <text class="card" x="447" y="279">0..1</text>
-  <text class="rel" x="368" y="315">classifies</text>
+  <g aria-label="AuthSessions table">
+    <rect class="entity" x="1060" y="665" width="360" height="250"/>
+    <path class="entity-head" d="M1072 665 H1408 Q1420 665 1420 677 V709 H1060 V677 Q1060 665 1072 665 Z"/>
+    <text class="entity-name" x="1083" y="694">AuthSessions</text>
+    <text class="key" x="1081" y="739">PK</text><text class="field" x="1122" y="739">session_token_hash</text>
+    <text class="key" x="1081" y="770">FK</text><text class="field" x="1122" y="770">user_id</text>
+    <text class="field" x="1122" y="801">created_at</text>
+    <text class="field" x="1122" y="832">expires_at</text>
+    <text class="legend" x="1081" y="871">Indexes: user_id + expires_at; expires_at</text>
+  </g>
 
-  <path class="line genre-line" d="M104 205 V135 H250 V205"/>
-  <text class="card" x="88" y="193">0..*</text>
-  <text class="card" x="253" y="193">0..1 parent</text>
-  <text class="rel" x="112" y="126">parent / subgenres</text>
+  <text class="card" x="385" y="279">0..*</text>
+  <text class="card" x="444" y="279">0..1</text>
+  <text class="rel" x="397" y="305">classifies</text>
+  <text class="card" x="73" y="180">0..*</text>
+  <text class="card" x="280" y="180">0..1 parent</text>
+  <text class="rel" x="145" y="137">parent / subgenres</text>
 
-  <path class="line review-line" d="M810 220 H900"/>
-  <text class="card" x="815" y="207">0..*</text>
-  <text class="card" x="864" y="207">1</text>
-  <text class="rel" x="826" y="246">book receives reviews</text>
+  <text class="card" x="846" y="252">0..*</text>
+  <text class="card" x="1032" y="252">1</text>
+  <text class="rel" x="892" y="289">book receives reviews</text>
+  <text class="card" x="450" y="624">0..*</text>
+  <text class="card" x="1393" y="263">1</text>
+  <text class="rel" x="700" y="132">user writes reviews</text>
 
-  <path class="line review-line" d="M405 590 H850 V335 H900"/>
-  <text class="card" x="414" y="578">0..*</text>
-  <text class="card" x="864" y="326">1</text>
-  <text class="rel" x="664" y="580">user writes reviews</text>
+  <text class="card" x="773" y="539">0..*</text>
+  <text class="card" x="773" y="695">1</text>
+  <text class="rel" x="780" y="620">book is favorited</text>
+  <text class="card" x="450" y="804">0..*</text>
+  <text class="card" x="630" y="804">1</text>
+  <text class="rel" x="470" y="792">user favorites books</text>
 
-  <path class="line favorite-line" d="M810 390 H850 V585 H900"/>
-  <text class="card" x="815" y="378">0..*</text>
-  <text class="card" x="864" y="577">1</text>
-  <text class="rel" x="813" y="489">book is favorited</text>
+  <text class="card" x="450" y="896">0..*</text>
+  <text class="card" x="1033" y="773">1</text>
+  <text class="rel" x="660" y="934">user has sessions</text>
 
-  <path class="line favorite-line" d="M405 700 H850 V635 H900"/>
-  <text class="card" x="414" y="690">0..*</text>
-  <text class="card" x="864" y="626">1</text>
-  <text class="rel" x="655" y="694">user favorites books</text>
-
-  <rect x="475" y="735" width="740" height="48" rx="8" fill="#fff7ed" stroke="#fdba74"/>
-  <text class="legend" x="493" y="756">Reviews and Favorites are separate User–Book relationships.</text>
-  <text class="legend" x="493" y="774">A favorite does not require a review; each Favorites row uniquely identifies one user–book pair.</text>
+  <rect x="480" y="970" width="940" height="55" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+  <text class="legend" x="500" y="994">Reviews and Favorites are separate User–Book relationships.</text>
+  <text class="legend" x="500" y="1014">A favorite does not require a review; each Favorites row uniquely identifies one user–book pair.</text>
 </svg>
