@@ -144,14 +144,14 @@ def admin_upload_image():
         filename = secure_filename(file.filename)
         
         # Save directly into static_folder/books/
-        upload_folder = os.path.join(cbackendurrent_app.static_folder, "books")
+        upload_folder = os.path.join(current_app.static_folder, "books")
         os.makedirs(upload_folder, exist_ok=True)
         
         file_path = os.path.join(upload_folder, filename)
         file.save(file_path)
 
         # Return relative path so cover_image is stored as 'books/filename.jpg'
-        relative_filename = f"books/{filename}"
+        relative_filename = filename
         return jsonify({"filename": relative_filename, "message": "Image uploaded successfully!"}), 200
 
     return jsonify({"error": "Invalid file type. Allowed types: png, jpg, jpeg, webp"}), 400
