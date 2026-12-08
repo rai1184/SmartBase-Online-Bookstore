@@ -1,6 +1,21 @@
 import { useState, useRef } from "react";
 import { adminAddBookApi, adminUpdateBookApi, adminDeleteBookApi, adminUploadImageApi } from "../services/api";
 
+// Genre name -> genre_id, mirrors the Genres seed data in backend/app/utils/seed_db.py
+const GENRE_IDS = {
+  "Fiction": 1,
+  "Non-Fiction": 2,
+  "Children's Books": 3,
+  "Science Fiction": 10,
+  "Fantasy": 11,
+  "Mystery & Thriller": 12,
+  "Historical Fiction": 13,
+  "Biography & Memoir": 20,
+  "Science & Nature": 21,
+  "Self-Help": 22,
+  "Picture Books": 30,
+};
+
 export default function AdminDashboard({ user, books, refreshBooks }) {
   const [filterText, setFilterText] = useState("");
   const [editingIsbn, setEditingIsbn] = useState(null);
@@ -19,7 +34,7 @@ export default function AdminDashboard({ user, books, refreshBooks }) {
     about: "",
     msrp: "",
     publication_date: "",
-    genre_id: "10",
+    genre: "Science Fiction",
     cover_image: "",
     in_stock: "10",
     page_count: "300"
@@ -80,7 +95,7 @@ export default function AdminDashboard({ user, books, refreshBooks }) {
       about: book.About || "",
       msrp: book.MSRP || "",
       publication_date: book.PublicationDate || "",
-      genre_id: book.GenreId || "10",
+      genre: book.Genre in GENRE_IDS ? book.Genre : "",
       cover_image: book.CoverImage || "",
       in_stock: book.InStock ?? 0,
       page_count: book.Pages || 0
@@ -96,7 +111,7 @@ export default function AdminDashboard({ user, books, refreshBooks }) {
     if (fileInputRef.current) fileInputRef.current.value = "";
     setFormData({
       isbn: "", title: "", author: "", about: "", msrp: "",
-      publication_date: "", genre_id: "10", cover_image: "", in_stock: "10", page_count: "300"
+      publication_date: "", genre: "Science Fiction", cover_image: "", in_stock: "10", page_count: "300"
     });
   };
 
@@ -106,12 +121,13 @@ export default function AdminDashboard({ user, books, refreshBooks }) {
     setSuccessMsg("");
 
     try {
+      const { genre, ...fields } = formData;
       const payload = {
-        ...formData,
+        ...fields,
         msrp: parseFloat(formData.msrp),
         in_stock: parseInt(formData.in_stock, 10),
         page_count: parseInt(formData.page_count, 10),
-        genre_id: parseInt(formData.genre_id, 10)
+        genre_id: GENRE_IDS[genre]
       };
 
       const userId = user.user_id || user.id;
@@ -184,8 +200,13 @@ export default function AdminDashboard({ user, books, refreshBooks }) {
             <input type="number" step="0.01" name="msrp" value={formData.msrp} onChange={handleInputChange} placeholder="19.99" required />
           </label>
           <label>
-            Genre ID (10=SciFi, 11=Fantasy, etc.)
-            <input type="number" name="genre_id" value={formData.genre_id} onChange={handleInputChange} />
+            Genre
+            <select name="genre" value={formData.genre} onChange={handleInputChange} required>
+              <option value="" disabled>Select a genre</option>
+              {Object.keys(GENRE_IDS).map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
           </label>
           <label>
             In Stock Count
