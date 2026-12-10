@@ -123,7 +123,6 @@ function App() {
         min_rating: query.minRating || "",
         publication_year: query.publicationYear || "",
         page_count: query.pageCount || "",
-        in_stock: query.inStock || "",
         relax_title: query.relaxTitle,
         relax_author: query.relaxAuthor,
         relax_genre: query.relaxGenre,

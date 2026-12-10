@@ -120,7 +120,6 @@ def search_books():
     max_price = request.args.get("max_price", "").strip()
     min_rating = request.args.get("min_rating", "").strip()
     publication_year = request.args.get("publication_year", "").strip()
-    in_stock = request.args.get("in_stock", "").strip()
     page_count = request.args.get("page_count", "").strip()
     
     relax_title = request.args.get("relax_title", "").strip() == "true"
@@ -132,9 +131,8 @@ def search_books():
     relax_in_stock = request.args.get("relax_in_stock", "").strip() == "true"
     relax_page_count = request.args.get("relax_page_count", "").strip() == "true"
 
-    # Pass relax_in_stock into build_exact_query
     exact_query, exact_params = build_exact_query(
-        title, author, genre, max_price, min_rating, publication_year, page_count, in_stock, relax_in_stock
+        title, author, genre, max_price, min_rating, publication_year, page_count, relax_in_stock
     )
     alternative_query, alternative_params = build_alternative_query(
         title, author, genre, max_price, min_rating, publication_year, page_count,
@@ -162,6 +160,7 @@ def search_books():
         "max_price": max_price,
         "publication_year": publication_year,
         "min_rating": min_rating,
+        "max_pages": page_count,
         "genre": genre
     }
 
@@ -170,7 +169,7 @@ def search_books():
         "relax_year": relax_year,
         "relax_rating": relax_rating,
         "relax_genre": relax_genre,
-        "relax_in_stock": relax_in_stock 
+        "relax_page_count": relax_page_count
     }
 
     scored_alternatives = rank_alternatives(

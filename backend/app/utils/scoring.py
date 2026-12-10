@@ -44,12 +44,13 @@ class GenreTAH:
         if genre_a == genre_b:
             return 0.0
 
-        chain_a = [genre_a] + self.get_ancestors(genre_a)
-        chain_b = [genre_b] + self.get_ancestors(genre_b)
+        chain_a = [genre_a] + self.get_ancestors(genre_a) # all ancestors of genre a
+        chain_b = [genre_b] + self.get_ancestors(genre_b) # all ancestors of genre b
 
         distance = 0
         lca_found = False
 
+        # find the first ancestor in a that is also in b, distance is how many "jumps" it takes to get from a to b
         for i, a in enumerate(chain_a):
             if a in chain_b:
                 j = chain_b.index(a)
@@ -69,13 +70,14 @@ def score_alternative(book, target_params, relaxation_flags, genre_tah):
     max_price = target_params.get("max_price")
     publication_year = target_params.get("publication_year")
     min_rating = target_params.get("min_rating")  
-    target_genre = target_params.get("genre")     
+    target_genre = target_params.get("genre")   
+    page_count = target_params.get("page_count")  
     
     relax_price = relaxation_flags.get("relax_price", False)
     relax_year = relaxation_flags.get("relax_year", False)
     relax_rating = relaxation_flags.get("relax_rating", False)  
     relax_genre = relaxation_flags.get("relax_genre", False)    
-    relax_in_stock = relaxation_flags.get("relax_in_stock", False)
+    relax_page_count = relaxation_flags.get("relax_page_count", False)
 
     # Price distance
     if relax_price and max_price:
@@ -113,21 +115,28 @@ def score_alternative(book, target_params, relaxation_flags, genre_tah):
         except ValueError:
             pass
 
+    # Page count distance
+    if relax_page_count and page_count:
+        try:
+            target_pages = int(page_count)
+            actual_pages = book.get("page_count")
+            
+            if actual_pages is not None:
+                actual_pages = int(actual_pages)
+                page_diff = abs(actual_pages - target_pages)
+                # Normalize difference (200 pages difference = max penalty of 1.0)
+                distance += min(page_diff / 200.0, 1.0) * 0.25
+            else:
+                distance += 0.2 * 0.25
+        except (ValueError, TypeError):
+            pass
+
     # Genre distance via TAH
     if relax_genre and target_genre and target_genre != "All":
         actual_genre = book["genre"]
         genre_dist = genre_tah.calculate_distance(target_genre, actual_genre)
         distance += genre_dist * 0.25
 
-    # Out-of-stock distance penalty when stock constraint is relaxed
-    if relax_in_stock:
-        try:
-            actual_stock = book.get("in_stock", 0)
-            if actual_stock is not None and actual_stock <= 0:
-                distance += 0.2 * 0.25
-        except (ValueError, TypeError):
-            pass
-    
     return distance
 
 

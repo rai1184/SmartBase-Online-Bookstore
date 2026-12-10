@@ -1,4 +1,4 @@
-def build_exact_query(title, author, genre, max_price, min_rating, publication_year, page_count="", in_stock="", relax_in_stock=False):
+def build_exact_query(title, author, genre, max_price, min_rating, publication_year, page_count="", relax_in_stock=False):
     base_select = """
     SELECT
             Books.isbn,
@@ -21,7 +21,7 @@ def build_exact_query(title, author, genre, max_price, min_rating, publication_y
     exact_query = base_select + " WHERE 1=1"
     exact_params = []
 
-    # Exclude books with 0 stock unless relax_in_stock is true
+    # Exclude out-of-stock books unless relax_in_stock is true
     if not relax_in_stock:
         exact_query += " AND Books.in_stock > 0"
 
@@ -91,7 +91,7 @@ def build_alternative_query(title, author, genre, max_price, min_rating, publica
     query = base_select + " WHERE 1=1"
     params = []
 
-    # Filter out 0 stock unless stock constraint is relaxed
+    # Exclude out-of-stock books unless relax_in_stock is true
     if not r_in_stock:
         query += " AND Books.in_stock > 0"
 
