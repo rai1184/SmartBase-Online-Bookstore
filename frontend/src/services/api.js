@@ -141,6 +141,39 @@ export async function fetchUserReviewsApi() {
   return response.json();
 }
 
+async function favoriteRequest(method, isbn) {
+  const path = isbn
+    ? `/user/favorites/${encodeURIComponent(isbn)}`
+    : "/user/favorites";
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    credentials: "include",
+  });
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to update favorites.");
+  }
+
+  return data;
+}
+
+export async function fetchUserFavoritesApi() {
+  const data = await favoriteRequest("GET");
+  if (!Array.isArray(data.favorites)) {
+    throw new Error("The favorites API returned an unexpected response.");
+  }
+  return data.favorites;
+}
+
+export function addUserFavoriteApi(isbn) {
+  return favoriteRequest("PUT", isbn);
+}
+
+export function deleteUserFavoriteApi(isbn) {
+  return favoriteRequest("DELETE", isbn);
+}
+
 export async function deleteReviewApi(reviewId) {
   const response = await fetch(`${API_BASE_URL}/reviews/${reviewId}`, {
     method: "DELETE",

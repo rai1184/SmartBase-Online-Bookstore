@@ -299,6 +299,85 @@ def get_user_reviews():
         return jsonify({"error": "Reviews unavailable"}), 503
 
 
+# Get all favorites for the currently logged-in user
+@api_v1.get("/user/favorites")
+def get_user_favorites():
+    user_id = get_current_user_id()
+    if not user_id:
+        return jsonify({"message": "Authentication required"}), 401
+
+    try:
+        with closing(get_db_connection()) as connection:
+            with closing(connection.cursor(dictionary=True)) as cursor:
+                cursor.execute(
+                    "SELECT isbn FROM Favorites WHERE user_id = %s",
+                    (user_id,),
+                )
+                favorites = cursor.fetchall()
+
+        return jsonify({"favorites": [favorite["isbn"] for favorite in favorites]})
+    except (mysql.connector.Error, RuntimeError):
+        current_app.logger.exception("Failed to fetch user favorites")
+        return jsonify({"message": "Favorites unavailable"}), 503
+
+
+# Add a favorite for the currently logged-in user
+@api_v1.put("/user/favorites/<isbn>")
+def add_user_favorite(isbn):
+    user_id = get_current_user_id()
+    if not user_id:
+        return jsonify({"message": "Authentication required"}), 401
+    if not 1 <= len(isbn) <= 20:
+        return jsonify({"message": "Invalid ISBN"}), 400
+
+    try:
+        with closing(get_db_connection()) as connection:
+            with closing(connection.cursor()) as cursor:
+                cursor.execute(
+                    """
+                    INSERT INTO Favorites (user_id, isbn)
+                    VALUES (%s, %s)
+                    ON DUPLICATE KEY UPDATE created_at = created_at
+                    """,
+                    (user_id, isbn),
+                )
+                connection.commit()
+
+        return jsonify({"message": "Favorite saved"})
+    except mysql.connector.IntegrityError as error:
+        if error.errno == 1452:
+            return jsonify({"message": "Book not found"}), 404
+        current_app.logger.exception("Failed to save user favorite")
+        return jsonify({"message": "Favorite unavailable"}), 503
+    except (mysql.connector.Error, RuntimeError):
+        current_app.logger.exception("Failed to save user favorite")
+        return jsonify({"message": "Favorite unavailable"}), 503
+
+
+# Remove a favorite for the currently logged-in user
+@api_v1.delete("/user/favorites/<isbn>")
+def delete_user_favorite(isbn):
+    user_id = get_current_user_id()
+    if not user_id:
+        return jsonify({"message": "Authentication required"}), 401
+    if not 1 <= len(isbn) <= 20:
+        return jsonify({"message": "Invalid ISBN"}), 400
+
+    try:
+        with closing(get_db_connection()) as connection:
+            with closing(connection.cursor()) as cursor:
+                cursor.execute(
+                    "DELETE FROM Favorites WHERE user_id = %s AND isbn = %s",
+                    (user_id, isbn),
+                )
+                connection.commit()
+
+        return jsonify({"message": "Favorite removed"})
+    except (mysql.connector.Error, RuntimeError):
+        current_app.logger.exception("Failed to remove user favorite")
+        return jsonify({"message": "Favorite unavailable"}), 503
+
+
 # Delete a review by ID
 @api_v1.delete("/reviews/<int:review_id>")
 def delete_review(review_id):

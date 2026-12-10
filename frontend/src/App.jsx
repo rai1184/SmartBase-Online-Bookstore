@@ -16,6 +16,9 @@ import {
   fetchBooksFromApi,
   getCurrentUserApi,
   googleLoginApi,
+  fetchUserFavoritesApi,
+  addUserFavoriteApi,
+  deleteUserFavoriteApi,
   loginApi,
   logoutApi,
   searchBooksApi,
@@ -38,12 +41,11 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [sessionError, setSessionError] = useState("");
 
-  const [favorites, setFavorites] = useState(() => {
-    const stored = localStorage.getItem("smartbase-favorites");
-    return stored ? JSON.parse(stored) : [];
-  });
+  const [favorites, setFavorites] = useState([]);
+  const [favoritesError, setFavoritesError] = useState("");
 
   const [selectedBook, setSelectedBook] = useState(null);
+  const userId = user?.user_id;
 
   const loadBooks = useCallback(() => {
     setBooksLoading(true);
@@ -78,6 +80,31 @@ function App() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (userId == null) {
+      return undefined;
+    }
+
+    let active = true;
+    fetchUserFavoritesApi()
+      .then((loadedFavorites) => {
+        if (active) {
+          setFavorites(loadedFavorites);
+          setFavoritesError("");
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setFavorites([]);
+          setFavoritesError(error.message);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [userId]);
 
   useEffect(() => {
     let active = true;
@@ -143,16 +170,31 @@ function App() {
     }
   };
 
-  const toggleFavorite = (isbn) => {
-    setFavorites((current) => {
-      const updated = current.includes(isbn)
-        ? current.filter((item) => item !== isbn)
-        : [...current, isbn];
+  const toggleFavorite = useCallback(async (isbn) => {
+    if (!user) {
+      setPage("login");
+      return;
+    }
 
-      localStorage.setItem("smartbase-favorites", JSON.stringify(updated));
-      return updated;
-    });
-  };
+    const isFavorite = favorites.includes(isbn);
+    try {
+      if (isFavorite) {
+        await deleteUserFavoriteApi(isbn);
+      } else {
+        await addUserFavoriteApi(isbn);
+      }
+
+      setFavorites((current) => (
+        isFavorite
+          ? current.filter((item) => item !== isbn)
+          : current.includes(isbn) ? current : [...current, isbn]
+      ));
+      setFavoritesError("");
+    } catch (error) {
+      console.error("Error updating favorite:", error);
+      setFavoritesError(error.message);
+    }
+  }, [favorites, user]);
 
   const addReview = async (isbn, score, text) => {
     if (!user) {
@@ -202,6 +244,8 @@ function App() {
     try {
       await logoutApi();
       setUser(null);
+      setFavorites([]);
+      setFavoritesError("");
       setSessionError("");
       setPage("home");
     } catch (error) {
@@ -222,6 +266,9 @@ function App() {
       />
       {user && sessionError && (
         <p className="auth-global-error" role="alert">{sessionError}</p>
+      )}
+      {user && favoritesError && (
+        <p className="auth-global-error" role="alert">{favoritesError}</p>
       )}
 
       {page === "home" && (
